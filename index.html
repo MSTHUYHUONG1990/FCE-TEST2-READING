@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FCE Reading Test 2</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#00c6ff,#0072ff);
+}
+.container{
+    max-width:950px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+h1{text-align:center;}
+
+input,button{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#0072ff;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#005ad1;}
+
+.question{
+    margin:10px 0;
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+.correct{color:green;}
+.wrong{color:red;}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    text-align:center;
+}
+th{background:#0072ff;color:white;}
+
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>FCE Reading Test 2</h1>
+
+<div id="startScreen">
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<form id="quizForm" class="hidden"></form>
+
+<div id="result" class="hidden"></div>
+
+<button id="retryBtn" class="hidden" onclick="restart()">Làm lại</button>
+<button id="clearBtn" class="hidden" onclick="clearData()">Xóa bảng</button>
+
+<h2>Bảng kết quả</h2>
+<table>
+<thead>
+<tr>
+<th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+
+// ===== VOCAB (165 từ - đã chuẩn hóa nghĩa) =====
+const vocab = [
+["gone by","đã trôi qua"],["hang out","đi chơi"],["get used to","quen với"],
+["sigh","thở dài"],["accept","chấp nhận"],["lad","cậu bé"],
+["get into trouble","gặp rắc rối"],["hospital","bệnh viện"],
+["shake","lắc"],["the same","giống nhau"],["station","ga"],
+["keep looking","tiếp tục tìm"],["odd","kỳ lạ"],["recognise","nhận ra"],
+["dart","lao nhanh"],["avoid","tránh"],["eventually","cuối cùng"],
+["peek out","nhìn trộm"],["pavement","vỉa hè"],["cropped hair","tóc cắt ngắn"],
+["pale","nhợt nhạt"],["bring to an end","kết thúc"],["abrupt","đột ngột"],
+["slip","trượt"],["dismay","sự thất vọng"],["spot","phát hiện"],
+["glance at","liếc nhìn"],["stumble out","loạng choạng bước ra"],
+["fancy","thích"],["make off","bỏ chạy"],["look round","nhìn xung quanh"],
+["wave","vẫy"],["stare at","nhìn chằm chằm"],["think about","nghĩ về"],
+["picture","hình ảnh"],["perhaps","có lẽ"],["chance","cơ hội"],
+["hoot","tiếng còi"],["pedestrian","người đi bộ"],["ignore","phớt lờ"],
+["cheery","vui vẻ"],["draw a blank","không nhớ ra"],
+["stamp one’s feet","dậm chân"],["freezing cold","lạnh cóng"],
+["for no reason","không lý do"],["must have happened","chắc đã xảy ra"],
+["look through","xem qua"],["stare at the screen","nhìn màn hình"],
+["wonder","tự hỏi"],["happen","xảy ra"],["glance","liếc"],
+["call after","gọi theo"],["previous","trước đó"],
+["jet set","giới giàu du lịch"],["jet off","bay đi"],
+["exotic","kỳ lạ"],["five-star hotel","khách sạn 5 sao"],
+["top-class","hạng nhất"],["employer","nhà tuyển dụng"],
+["involve","bao gồm"],["foreign travel","du lịch nước ngoài"],
+["significantly","đáng kể"],["cite","trích dẫn"],
+["enormous","khổng lồ"],["benefit","lợi ích"],
+["tourist","khách du lịch"],["meeting room","phòng họp"],
+["firmly","một cách chắc chắn"],["seasoned","dày dạn"],
+["exhausted","kiệt sức"],["lonely","cô đơn"],["target","mục tiêu"],
+["illogical","phi logic"],["qualification","bằng cấp"],
+["experience","kinh nghiệm"],["sector","ngành"],
+["trade","thương mại"],["commercial","thương mại"],
+["retail","bán lẻ"],["buyer","người mua"],
+["fresh produce","nông sản tươi"],["suitability","sự phù hợp"],
+["crop","cây trồng"],["engineering","kỹ thuật"],
+["environment","môi trường"],["career","nghề nghiệp"],
+["opportunity","cơ hội"],["middle-management","quản lý trung cấp"],
+["secure","ổn định"],["international flavour","tính quốc tế"],
+["adapt","thích nghi"],["flexible","linh hoạt"],
+["boost","tăng"],["support package","gói hỗ trợ"],
+["accommodation","chỗ ở"],["stressful","căng thẳng"],
+["burn out","kiệt sức"],["schedule","lịch trình"],
+["ensure","đảm bảo"],["appraisal","đánh giá"],
+["commit","cam kết"],["likelihood","khả năng"],
+["fondly","trìu mến"],["have faith in","tin tưởng"],
+["ability","khả năng"],["encourage","khuyến khích"],
+["give up","từ bỏ"],["in the face of","đối mặt với"],
+["disappointment","thất vọng"],["light-hearted","vui vẻ"],
+["jokey","đùa cợt"],["words of wisdom","lời khuyên"],
+["realise","nhận ra"],["try harder","cố gắng hơn"],
+["pass on","truyền lại"],["blame","đổ lỗi"],
+["follow in one’s footsteps","noi theo"],
+["reassure","trấn an"],["let down","làm thất vọng"],
+["practical","thực tế"],["be willing to","sẵn sàng"],
+["suggestion","gợi ý"],["racing driver","tay đua"],
+["steal","ăn cắp"],["black stuff","dầu"],
+["nervous","lo lắng"],["spin","xoay"],["circuit","đường đua"],
+["fault","lỗi"],["pretty much","gần như"],
+["break","hỏng"],["fix","sửa"],
+["take no notice","không chú ý"],["focus on","tập trung"],
+["have a long way to go","còn xa mới đạt"],
+["role model","hình mẫu"],["record producer","nhà sản xuất âm nhạc"],
+["impart","truyền đạt"],["philosophical","triết lý"],
+["unwavering","không lay chuyển"],["input","đóng góp"],
+["have my say","nêu ý kiến"],["equipment","thiết bị"],
+["family business","doanh nghiệp gia đình"],
+["leave the decision to","để ai quyết định"],
+["drive","động lực"],["ambition","tham vọng"],
+["unruly","khó kiểm soát"],["take on board","tiếp thu"],
+["traditional","truyền thống"],["get on with it","tiếp tục làm"],
+["right away","ngay lập tức"],["childhood","tuổi thơ"],
+["lifestyle","lối sống"],["valuable","có giá trị"],
+["change the oil","thay dầu"],["fear for one’s life","sợ chết"],
+["catchphrase","câu cửa miệng"],["time and again","nhiều lần"],
+["sufficient","đủ"],["effort","nỗ lực"],
+["stick at","kiên trì"],["get picked","được chọn"],
+["take one’s chance","nắm cơ hội"]
+];
+
+// ===== LOGIC =====
+let questions=[];
+
+function shuffle(a){return a.sort(()=>Math.random()-0.5);}
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let cls=document.getElementById("class").value;
+if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+document.getElementById("startScreen").classList.add("hidden");
+let form=document.getElementById("quizForm");
+form.classList.remove("hidden");
+
+questions=vocab.map(v=>{
+let correct=v[1];
+let opts=[correct];
+while(opts.length<4){
+let r=vocab[Math.floor(Math.random()*vocab.length)][1];
+if(!opts.includes(r)) opts.push(r);
+}
+return {q:v[0],options:shuffle(opts),answer:correct};
+});
+
+questions.forEach((q,i)=>{
+let div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<b>Câu ${i+1}: ${q.q}</b><br>`+
+q.options.map(o=>`<label><input type="radio" name="q${i}"> ${o}</label><br>`).join("");
+form.appendChild(div);
+});
+
+form.innerHTML+=`<button type="button" onclick="submitQuiz()">Nộp bài</button>`;
+}
+
+function submitQuiz(){
+let correct=0,html="";
+
+questions.forEach((q,i)=>{
+let ans=document.querySelector(`input[name=q${i}]:checked`);
+if(ans && ans.nextSibling.textContent.trim()===q.answer){
+correct++;
+html+=`<p class="correct">Câu ${i+1}: Đúng</p>`;
+}else{
+html+=`<p class="wrong">Câu ${i+1}: Sai (Đáp án: ${q.answer})</p>`;
+}
+});
+
+let score=(correct/165*10).toFixed(2);
+
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("result").innerHTML=
+`<h2>Kết quả</h2><p>Đúng: ${correct}/165</p><p>Điểm: ${score}</p>`+html;
+
+document.getElementById("retryBtn").classList.remove("hidden");
+document.getElementById("clearBtn").classList.remove("hidden");
+
+save(correct,score);
+load();
+}
+
+function save(correct,score){
+let data=JSON.parse(localStorage.getItem("fce165"))||[];
+data.push({
+name:document.getElementById("name").value,
+class:document.getElementById("class").value,
+correct,score,time:new Date().toLocaleString()
+});
+localStorage.setItem("fce165",JSON.stringify(data));
+}
+
+function load(){
+let data=JSON.parse(localStorage.getItem("fce165"))||[];
+let body=document.getElementById("tableBody");
+body.innerHTML="";
+data.forEach((d,i)=>{
+body.innerHTML+=`<tr>
+<td>${i+1}</td><td>${d.name}</td><td>${d.class}</td>
+<td>${d.correct}</td><td>${d.score}</td><td>${d.time}</td>
+</tr>`;
+});
+}
+
+function restart(){location.reload();}
+function clearData(){localStorage.removeItem("fce165");load();}
+load();
+
+</script>
+</body>
+</html>
